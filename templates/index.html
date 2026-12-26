@@ -47,6 +47,8 @@
     @media(max-width:850px){.dashboard{grid-template-columns:1fr}#weeks{flex-direction:row;overflow:auto;padding-bottom:5px}.week-button{flex-shrink:0;max-width:210px}}
     @media(max-width:520px){.shell{padding-left:14px;padding-right:14px}.card{padding:16px}.fields{grid-template-columns:1fr}.top{height:58px}main.shell{padding-top:22px}}
   </style>
+  <link rel="stylesheet" href="/static/theme.css">
+  <link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
 </head>
 <body>
 <header><div class="shell top"><span class="brand">Aprender</span><button id="reset" class="secondary" type="button" hidden>Start over</button></div></header>
@@ -54,27 +56,31 @@
   <p id="error" role="alert" hidden></p>
   <section id="home" class="narrow">
     <div class="hero"><p class="eyebrow">Personal learning paths</p><h1>Know exactly where to start.</h1><p class="muted">Build a weekly learning plan around your goals and available time.</p></div>
-    <form id="form" class="card stack">
-      <h2>Set your learning goal</h2>
+    <form id="form" class="ap-card stack">
+      <h2 class="ap-heading">Set your learning goal</h2>
       <div class="fields">
-        <label class="wide">Skill to learn<input name="skill" required minlength="2" maxlength="120" class="field" list="skills" placeholder="e.g. Python"></label>
+        <label class="wide">Skill to learn<input name="skill" required minlength="2" maxlength="120" class="field ap-input" list="skills" placeholder="e.g. Python"></label>
         <datalist id="skills"><option>Machine Learning</option><option>Web Development</option><option>Cloud Computing</option></datalist>
-        <label>Current level<select name="level" class="field"><option>Beginner</option><option>Intermediate</option><option>Advanced</option></select></label>
-        <label>Learning style<select name="style" class="field"><option>Mixed</option><option>Video</option><option>Reading</option><option>Hands-on</option></select></label>
-        <label>Hours per week <output id="hv">8</output><input name="hours" type="range" min="2" max="40" value="8" style="width:100%;accent-color:#36228e"></label>
-        <label>Number of weeks<select name="weeks" class="field"><option>4</option><option selected>8</option><option>12</option></select></label>
+        <label>Current level<select name="level" class="field ap-input"><option>Beginner</option><option>Intermediate</option><option>Advanced</option></select></label>
+        <label>Learning style<select name="style" class="field ap-input"><option>Mixed</option><option>Video</option><option>Reading</option><option>Hands-on</option></select></label>
+        <label>Hours per week <output id="hv">8</output><input name="hours" class="ap-input" type="range" min="2" max="40" value="8" style="width:100%;accent-color:#36228e"></label>
+        <label>Number of weeks<select name="weeks" class="field ap-input"><option>4</option><option selected>8</option><option>12</option></select></label>
       </div>
-      <button class="btn">Build my path</button>
+      <button class="ap-button">Build my path</button>
     </form>
   </section>
   <section id="work" class="card narrow stack" hidden>
-    <div class="eyebrow"><span class="spinner" aria-hidden="true"></span> Working</div>
-    <h2>Building your path</h2><p class="muted">Your learning steps will appear as the planner works.</p>
-    <ol id="timeline" aria-live="polite"></ol>
+    <h2>Building your path</h2>
+    <div class="ap-work-layout">
+      <div id="work-art" aria-hidden="true"></div>
+      <ol id="timeline" aria-live="polite"></ol>
+    </div>
+    <template id="bars-template"><div class="ap-bars"><i></i><i></i><i></i><i></i><i></i><b></b></div></template>
   </section>
   <section id="dash" class="stack" hidden>
     <p class="eyebrow">Your learning path</p><h1 id="title"></h1>
-    <progress id="bar" max="100" value="0" aria-label="Overall progress"></progress>
+    <div class="ap-progress" role="progressbar" aria-label="Plan progress"
+         aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div></div></div>
     <div class="dashboard">
       <nav id="weeks" aria-label="Weeks"></nav>
       <div id="week" class="card stack"></div>

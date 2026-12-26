@@ -7,6 +7,32 @@ const show = id => {
   ['home', 'work', 'dash'].forEach(s => $(s).hidden = s !== id);
   $('reset').hidden = id === 'home';
 };
+const startWorkUI = () => {
+  $('work-art').replaceChildren($('bars-template').content.cloneNode(true));
+};
+const finishWorkUI = () => {
+  $('work-art').replaceChildren();
+  $('timeline').querySelectorAll('.ap-spin').forEach(spinner => spinner.remove());
+};
+const appendStep = detail => {
+  $('timeline').querySelectorAll('.ap-spin').forEach(spinner => spinner.remove());
+  const item = el('li', detail);
+  item.append(el('div', '', 'ap-spin'));
+  item.lastChild.setAttribute('aria-hidden', 'true');
+  $('timeline').append(item);
+};
+const updateProgress = () => {
+  const done = state.done || {};
+  let total = 0, completed = 0;
+  state.plan.weeks.forEach((week, i) => {
+    week.tasks.forEach((_, j) => { total++; if (done[`${i}-${j}`]) completed++; });
+    week.resources.forEach((_, j) => { total++; if (done[`v-${i}-${j}`]) completed++; });
+  });
+  const percent = total ? Math.round(100 * completed / total) : 0;
+  const bar = document.querySelector('.ap-progress');
+  bar.setAttribute('aria-valuenow', String(percent));
+  bar.firstElementChild.style.width = percent + '%';
+};
 const getCookie = name => {
   const v = document.cookie.match('(?:^|; )' + name.replace(/([\.$?*|{}\(\)\[\]\\\/\+^])/g, '\\$1') + '=([^;]*)');
   return v ? decodeURIComponent(v[1]) : '';
@@ -19,6 +45,7 @@ const jsonHeaders = () => ({
 async function run(url, body, goal) {
   if (busy) return;
   busy = true; $('reset').disabled = true; $('error').hidden = true; $('timeline').replaceChildren(); show('work');
+  startWorkUI();
   try {
     const res = await fetch(url, {
       method: 'POST',
@@ -49,25 +76,27 @@ async function run(url, body, goal) {
       for (const part of parts) {
         const msg = JSON.parse(part.slice(6));
         if (msg.error) throw new Error(msg.error);
-        if (msg.plan) plan = msg.plan; else $('timeline').append(el('li', msg.detail));
+        if (msg.plan) plan = msg.plan; else appendStep(msg.detail);
       }
     }
     if (!plan) throw new Error('Connection lost. Please retry.');
     const from = body.from_week || 1;
-    state = {goal, plan, done: Object.fromEntries(Object.entries(state.done || {}).filter(([k]) => body.from_week && +k.split('-')[0] < from - 1))};
+    state = {goal, plan, done: Object.fromEntries(Object.entries(state.done || {}).filter(([k]) => {
+      const match = /^(?:v-)?(\d+)-\d+$/.exec(k);
+      return body.from_week && match && Number(match[1]) < from - 1;
+    }))};
     current = from - 1; save(); render();
   } catch (e) {
     $('error').textContent = e.message; $('error').hidden = false;
     show(state.plan ? 'dash' : 'home');
-  } finally { busy = false; $('reset').disabled = false; }
+  } finally { finishWorkUI(); busy = false; $('reset').disabled = false; }
 }
 
 function render() {
   show('dash');
   const {goal, plan} = state, done = state.done ||= {}, w = plan.weeks[current];
   $('title').textContent = `${goal.skill}: ${goal.level}, ${goal.hours} hours a week`;
-  const total = plan.weeks.reduce((n, x) => n + x.tasks.length, 0);
-  $('bar').value = total ? 100 * Object.values(done).filter(Boolean).length / total : 0;
+  updateProgress();
   $('weeks').replaceChildren(...plan.weeks.map((x, i) => {
     const b = el('button', `Week ${i + 1}: ${x.theme}`, `week-button ${i === current ? 'active' : ''}`);
     b.onclick = () => { current = i; render(); };
@@ -76,14 +105,21 @@ function render() {
   const tasks = w.tasks.map((t, j) => {
     const id = `${current}-${j}`, label = el('label', '', 'flex gap-2'), box = el('input');
     box.type = 'checkbox'; box.checked = !!done[id];
-    box.onchange = () => { done[id] = box.checked; save(); render(); };
+    box.onchange = () => { done[id] = box.checked; save(); updateProgress(); };
     label.append(box, el('span', t));
     return label;
   });
-  const links = w.resources.map(r => {
+  const links = w.resources.map((r, j) => {
+    const row = el('div', '', 'ap-resource');
     const a = el('a', `${r.title} (${r.source}, ${r.minutes} min)`, 'block text-primary underline');
     a.href = r.url; a.target = '_blank'; a.rel = 'noopener';
-    return a;
+    const id = `v-${current}-${j}`, label = el('label'), box = el('input');
+    box.type = 'checkbox'; box.checked = !!done[id];
+    box.setAttribute('aria-label', `Done: ${r.title}`);
+    box.onchange = () => { done[id] = box.checked; save(); updateProgress(); };
+    label.append(box, el('span', 'Done'));
+    row.append(a, label);
+    return row;
   });
   $('week').replaceChildren(el('h3', w.theme, 'text-xl font-semibold'), el('p', `${w.objective} (${w.hours} hrs)`, 'text-muted'),
     ...tasks, ...links, el('p', w.why), el('p', 'Practice: ' + w.practice, 'bg-accentTint rounded-lg p-3'));

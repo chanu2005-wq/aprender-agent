@@ -1,18 +1,47 @@
 # Aprender
 
-Aprender generates personalized, week-by-week learning paths using Django, Gemini and YouTube. Learners can track tasks locally and request changes from a selected week onward.
+Aprender is a personalized learning-path generator. Its [live site](https://aprender-agent.onrender.com) is provided for convenience; availability has not been verified here.
 
-## Architecture
+## Problem
 
-- Django serves the HTML template and API through ASGI with Uvicorn.
-- Plain JavaScript consumes server-sent events from `POST /api/plan` and `POST /api/replan`.
-- Gemini drafts a roadmap and selects video IDs from YouTube search results. The planner limits searches and allocates video time within the weekly budget.
-- Progress and the current plan are stored in browser localStorage. There is no database or login. Clearing browser storage removes the saved plan.
-- `GET /health` returns the application health response. It does not check external APIs.
+Finding a sensible order for learning a skill takes time. Learners also need to fit resources and practice into the hours they have each week.
+
+## Solution
+
+Aprender accepts a skill, experience level, weekly hours, duration and learning style. It generates a week-by-week roadmap with tasks, practice suggestions and YouTube video links. Learners can mark tasks complete and request a revision from a selected week onward.
+
+## Agent flow
+
+```mermaid
+flowchart TD
+    A[Learner submits a goal] --> B[Django validates the request]
+    B --> C[Gemini drafts weeks and search queries]
+    C --> D[YouTube search and video details]
+    D --> E[Filter videos by weekly time budget]
+    E --> F[Gemini selects video IDs]
+    F --> G[Resolve IDs and enforce video-time budget]
+    G --> H[Stream completed plan to browser]
+    H --> I[Render weeks and save progress locally]
+    I --> J[Request replan from a selected week]
+    J --> C
+    J -. Earlier weeks retained .-> H
+```
+
+The server streams progress events and the final result from `POST /api/plan` or `POST /api/replan`. The planner limits YouTube searches to six per run and can make one additional search and selection attempt within that limit. Replanning generates the selected week and later weeks while retaining the earlier weeks.
+
+## Tech stack
+
+- **Backend:** Python, Django, Pydantic
+- **Serving:** Uvicorn, ASGI, WhiteNoise
+- **Frontend:** Django templates, plain JavaScript, Tailwind CSS via CDN
+- **Integrations:** Google Gemini through `google-genai`, YouTube Data API
+- **Streaming:** Server-sent events consumed through Fetch
+- **Persistence:** Browser `localStorage`
+- **Deployment configuration:** Render Blueprint in `render.yaml`
 
 ## Local setup
 
-From the repository root, using a Python virtual environment:
+From the repository root, create and activate a virtual environment and install the dependencies.
 
 ```bash
 python -m venv .venv
@@ -20,32 +49,40 @@ source .venv/bin/activate
 python -m pip install -r requirements.txt
 ```
 
-Copy `.env.example` to `.env` if you use a local environment file. Supply your own `GEMINI_API_KEY` and `YOUTUBE_API_KEY`. Set `GEMINI_MODEL` to override the default `gemini-3.5-flash-lite`. Do not commit your local environment file.
+Provide the environment variables listed below in your local environment or in a local `.env` file. The application loads `.env` when present. You can use `.env.example` as a starting point. Do not commit your local environment file.
+
+Start the ASGI application from the repository root.
 
 ```bash
 uvicorn config.asgi:application --host 127.0.0.1 --port 8000 --reload
 ```
 
-Open http://127.0.0.1:8000. Generation and replanning require API access and are subject to provider quotas.
+Open http://127.0.0.1:8000. Generating and replanning require access to the Gemini and YouTube APIs.
 
-## Checks
+## Environment variables
 
-```bash
-python manage.py check
-python manage.py test planner
-node --check static/js/app.js
-```
-
-The automated planner tests mock external integrations. A passing test suite does not establish live API availability.
+| Name | Purpose |
+| --- | --- |
+| `SECRET_KEY` | Required Django application setting. |
+| `DEBUG` | Django debug setting. |
+| `ALLOWED_HOSTS` | Comma-separated host list. |
+| `CSRF_TRUSTED_ORIGINS` | Comma-separated trusted origins. |
+| `GEMINI_API_KEY` | Gemini API access. |
+| `YOUTUBE_API_KEY` | YouTube Data API access. |
+| `GEMINI_MODEL` | Optional model override; the code defaults to `gemini-3.5-flash-lite`. |
+| `DAILY_PLAN_LIMIT` | Optional daily request limit; defaults to 100. |
 
 ## Render
 
-`render.yaml` defines a Python web service with these commands.
+`render.yaml` defines a Python web service. Its build command installs dependencies and collects static files. Its start command runs Uvicorn with `config.asgi:application` and Render's port. The health check uses `/health`.
 
-- Build: `pip install -r requirements.txt && python manage.py collectstatic --noinput`
-- Start: `uvicorn config.asgi:application --host 0.0.0.0 --port $PORT`
-- Health check: `/health`
+The Blueprint declares the application environment variables. Supply the service-specific values in Render's environment configuration. The health endpoint reports application health and does not verify external API access.
 
-The Blueprint lists `GEMINI_API_KEY`, `YOUTUBE_API_KEY` and `GEMINI_MODEL`. Supply API values through Render's Environment settings. Review the Django production configuration for the service before deployment. After an authorized deployment, verify the homepage, health endpoint and static JavaScript, then verify one plan and replan with permission.
+## Limitations
 
-Deployment and live API success are not established by this configuration alone.
+- Live API availability, latency and quotas depend on the configured providers. The planner may return a week without videos when no suitable results are selected.
+- Resource selection is limited to YouTube videos. Reading and hands-on preferences influence the roadmap, but the app does not retrieve separate reading resources.
+- The time budget checks video duration; task and practice durations are not independently measured.
+- Plans and progress are stored in the current browser. There is no account, database or cross-device synchronization. Clearing browser storage removes the saved plan.
+- Request limits and search caching are process-local and do not provide shared state across service instances.
+- Automated tests use mocked external integrations. They do not establish that live generation or deployment succeeds.
