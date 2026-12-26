@@ -1,0 +1,41 @@
+HTTP/1.1 200 OK
+date: Sat, 26 Dec 2026 11:22:53 GMT
+server: uvicorn
+content-type: text/event-stream
+x-frame-options: DENY
+transfer-encoding: chunked
+
+data: {"step": "roadmap", "detail": "Drafting 4 weeks"}
+
+data: {"step": "roadmap", "detail": "Roadmap drafted; searching for videos"}
+
+data: {"step": "search", "detail": "Searching YouTube (1/6): Python beginner tutorial variables and data types"}
+
+data: {"step": "search", "detail": "Found 4 videos within budget"}
+
+data: {"step": "search", "detail": "Searching YouTube (2/6): Python if else statements tutorial for beginners"}
+
+data: {"step": "search", "detail": "Found 4 videos within budget"}
+
+data: {"step": "search", "detail": "Searching YouTube (3/6): Python for loops and while loops tutorial"}
+
+data: {"step": "search", "detail": "Found 4 videos within budget"}
+
+data: {"step": "search", "detail": "Searching YouTube (4/6): Python functions tutorial for beginners with projects"}
+
+data: {"step": "search", "detail": "Found 4 videos within budget"}
+
+data: {"step": "pick", "detail": "Judging video candidates against the roadmap"}
+
+data: {"step": "hours", "detail": "Week 1: 41 video minutes; 199 minutes for practice"}
+
+data: {"step": "hours", "detail": "Week 2: 39 video minutes; 201 minutes for practice"}
+
+data: {"step": "hours", "detail": "Week 3: 34 video minutes; 206 minutes for practice"}
+
+data: {"step": "hours", "detail": "Week 4: 41 video minutes; 199 minutes for practice"}
+
+data: {"step": "final", "detail": "Plan ready"}
+
+data: {"plan": {"weeks": [{"theme": "Python Basics and Variables", "objective": "Understand how to store data and perform basic operations in Python.", "hours": 4.0, "resources": [{"id": "LKFrQXaoSMQ", "title": "Python variables for beginners \u274e", "source": "Bro Code", "minutes": 14, "url": "https://www.youtube.com/watch?v=LKFrQXaoSMQ"}, {"id": "ORCuz7s5cCY", "title": "Variables and Data Types | Python Tutorial - Day #6", "source": "CodeWithHarry", "minutes": 17, "url": "https://www.youtube.com/watch?v=ORCuz7s5cCY"}, {"id": "7IoQ5BGkTJo", "title": "Learn Python VARIABLES in 10 minutes! \u274e", "source": "Bro Code", "minutes": 10, "url": "https://www.youtube.com/watch?v=7IoQ5BGkTJo"}], "why": "Variables are the foundational building blocks for storing and manipulating data in any programming language.", "tasks": ["Install Python and set up an IDE like VS Code", "Write a script defining variables of different data types (strings, integers, floats)", "Perform basic arithmetic operations using variables"], "practice": "Create a python script that calculates your total weekly study hours based on daily inputs and prints the result."}, {"theme": "Control Flow and Conditionals", "objective": "Learn how to make decisions in code using if, elif, and else statements.", "hours": 4.0, "resources": [{"id": "9xiFcK3MRYA", "title": "Lec-24: If else, elif in Python \ud83d\udc0d | Nested If | Python for Beginners", "source": "Gate Smashers", "minutes": 9, "url": "https://www.youtube.com/watch?v=9xiFcK3MRYA"}, {"id": "PqFKRqpHrjw", "title": "#19 Python Tutorial for Beginners | If Elif Else Statement in Python", "source": "Telusko", "minutes": 16, "url": "https://www.youtube.com/watch?v=PqFKRqpHrjw"}, {"id": "Xa0IXpmRD0s", "title": "Python for Beginners | Ep -05 | Conditional Statements | if, else, elif | Tamil | code io", "source": "code io - Tamil", "minutes": 6, "url": "https://www.youtube.com/watch?v=Xa0IXpmRD0s"}, {"id": "FvMPfrgGeKs", "title": "If statements in Python are easy (if, elif, else) \ud83e\udd14", "source": "Bro Code", "minutes": 8, "url": "https://www.youtube.com/watch?v=FvMPfrgGeKs"}], "why": "Conditionals allow your programs to react differently based on varying inputs and conditions.", "tasks": ["Learn comparison operators (>, <, ==, !=)", "Write a basic if-else statement to check if a number is positive or negative", "Implement nested if statements for multiple conditions"], "practice": "Build a simple grading script that takes a score and prints out the corresponding letter grade."}, {"theme": "Loops and Iteration", "objective": "Automate repetitive tasks using for and while loops.", "hours": 4.0, "resources": [{"id": "_Li18QM_9U4", "title": "Lec-25: For Loop vs While Loop\ud83d\udd01 in Python | Various Loops in Python \ud83d\udc0d | Python for Beginners", "source": "Gate Smashers", "minutes": 9, "url": "https://www.youtube.com/watch?v=_Li18QM_9U4"}, {"id": "rRTjPnVooxE", "title": "While loops in Python are easy! \u267e\ufe0f", "source": "Bro Code", "minutes": 7, "url": "https://www.youtube.com/watch?v=rRTjPnVooxE"}, {"id": "KWgYha0clzw", "title": "Learn Python for loops in 5 minutes! \ud83d\udd01", "source": "Bro Code", "minutes": 5, "url": "https://www.youtube.com/watch?v=KWgYha0clzw"}, {"id": "HZARImviDxg", "title": "#20 Python Tutorial for Beginners | While Loop in Python", "source": "Telusko", "minutes": 13, "url": "https://www.youtube.com/watch?v=HZARImviDxg"}], "why": "Loops prevent code duplication and are essential for processing collections of data efficiently.", "tasks": ["Write a for loop that iterates through a list of numbers", "Use the range() function inside a loop", "Implement a while loop with a break condition"], "practice": "Write a program that prints the multiplication table for any given number using a for loop."}, {"theme": "Functions and Putting It Together", "objective": "Create reusable blocks of code using functions and build a complete mini-project.", "hours": 4.0, "resources": [{"id": "89cGQjB5R4M", "title": "Functions in Python are easy \ud83d\udcde", "source": "Bro Code", "minutes": 11, "url": "https://www.youtube.com/watch?v=89cGQjB5R4M"}, {"id": "dyvxxJSGUsE", "title": "Functions in Python | Python Tutorial - Day #20", "source": "CodeWithHarry", "minutes": 16, "url": "https://www.youtube.com/watch?v=dyvxxJSGUsE"}, {"id": "eTt8Kiyc8PM", "title": "Functions in Python | Complete Python Tutorial | Lecture #16", "source": "Coding With Sagar", "minutes": 14, "url": "https://www.youtube.com/watch?v=eTt8Kiyc8PM"}], "why": "Functions help organize code into modular, reusable components, which is crucial for larger programs.", "tasks": ["Define a function with parameters and return values", "Understand local vs global scope", "Combine variables, conditionals, loops, and functions into a single script"], "practice": "Build a command-line calculator app that takes user input and performs addition, subtraction, multiplication, or division using functions."}], "changes": []}}
+

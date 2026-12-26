@@ -221,6 +221,30 @@ class ReplanTests(IsolatedAsyncioTestCase):
         response = await views.replan(make_request(body=b"not json"))
         self.assertEqual(response.status_code, 400)
 
+    async def test_feedback_is_forwarded(self):
+        agent = AsyncMock(side_effect=fake_agent)
+        with patch.object(views, "agent_run", new=agent):
+            response = await views.replan(make_request(body=self._old_plan_body(2)))
+            events = await _collect_events(response)
+        self.assertTrue(any("plan" in event for event in events))
+        self.assertEqual(agent.await_args.kwargs["from_week"], 2)
+        self.assertIn("too hard", agent.await_args.kwargs["extra"])
+
+    async def test_invalid_replan_fields_are_rejected(self):
+        for field, value in (
+            ("feedback", None), ("feedback", "x" * 501),
+            ("from_week", 5), ("plan", {"weeks": []}),
+            ("goal", {"skill": "Python"}),
+        ):
+            with self.subTest(field=field):
+                body = json.loads(self._old_plan_body(2))
+                if value is None:
+                    del body[field]
+                else:
+                    body[field] = value
+                response = await views.replan(make_request(body=json.dumps(body).encode()))
+                self.assertEqual(response.status_code, 400)
+
 
 class ClientIPTests(IsolatedAsyncioTestCase):
     def test_behind_proxy_uses_xff(self):

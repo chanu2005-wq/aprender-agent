@@ -3,9 +3,13 @@ services:
     name: aprender
     runtime: python
     plan: free
-    buildCommand: pip install -r requirements.txt
-    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    buildCommand: pip install -r requirements.txt && python manage.py collectstatic --noinput
+    startCommand: uvicorn config.asgi:application --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
     envVars:
-      - { key: GEMINI_API_KEY, sync: false }
-      - { key: YOUTUBE_API_KEY, sync: false }
-      - { key: GEMINI_MODEL, value: gemini-3.8-flash }
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: YOUTUBE_API_KEY
+        sync: false
+      - key: GEMINI_MODEL
+        value: gemini-3.5-flash-lite

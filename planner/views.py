@@ -152,6 +152,7 @@ async def _stream_events(job, request) -> StreamingResponse:
     """
     missing = _missing_keys()
     if missing:
+        logger.error("Missing required environment variables: %s", ", ".join(missing))
         async def gen():
             yield 'data: {"error": "The server is missing required API keys. Please try again later."}\n\n'
         return StreamingResponse(gen(), content_type="text/event-stream", status=503)
@@ -281,7 +282,7 @@ async def replan(request):
     # Problem 1 (replan side): validate the old plan's resource links before
     # trusting anything from the browser.
     try:
-        validate_plan_urls(req.plan)
+        validate_plan_urls(req.plan.model_dump())
     except Exception:
         return JsonResponse(
             {"error": "The saved plan contains invalid resource links."},
@@ -289,7 +290,7 @@ async def replan(request):
         )
 
     from_week = req.from_week
-    old_plan = Plan.model_validate(req.plan)
+    old_plan = req.plan
 
     # Weeks before from_week are kept exactly unchanged, with their resources
     # carried over even though no new search has returned them.

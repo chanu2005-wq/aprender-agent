@@ -73,9 +73,13 @@ def _quota_details(exc):
 
 async def _gemini(client, prompt: str, schema, label: str):
     started = time.monotonic()
+    model = os.environ.get("GEMINI_MODEL", "gemini-3.5-flash-lite").strip()
+    if not model or any(c.isspace() for c in model):
+        logger.error("Invalid GEMINI_MODEL: expected a nonempty model identifier")
+        raise ValueError("Invalid GEMINI_MODEL")
     try:
         response = await client.aio.models.generate_content(
-            model=os.environ.get("GEMINI_MODEL", "gemini-3.8-flash"),
+            model=model,
             contents=prompt,
             config=types.GenerateContentConfig(
                 response_mime_type="application/json", response_schema=schema,

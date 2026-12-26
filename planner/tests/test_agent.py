@@ -84,3 +84,32 @@ class QuotaDiagnosticsTests(IsolatedAsyncioTestCase):
     def test_missing_details(self):
         from planner.agent import _quota_details
         self.assertEqual(_quota_details(Exception()), ([], []))
+
+class ModelConfigurationTests(IsolatedAsyncioTestCase):
+    async def test_default_and_override_use_structured_output(self):
+        import os
+        from planner.agent import _gemini, Roadmap
+        for setting, expected in ((None, "gemini-3.5-flash-lite"), ("custom-model", "custom-model")):
+            with patch.dict(os.environ):
+                if setting is None:
+                    os.environ.pop("GEMINI_MODEL", None)
+                else:
+                    os.environ["GEMINI_MODEL"] = setting
+                client = MagicMock()
+                client.aio.models.generate_content = AsyncMock(
+                    return_value=MagicMock(text=json.dumps(draft(4))))
+                await _gemini(client, "test", Roadmap, "test")
+                kwargs = client.aio.models.generate_content.await_args.kwargs
+                self.assertEqual(kwargs["model"], expected)
+                self.assertEqual(kwargs["config"].response_mime_type, "application/json")
+                self.assertIs(kwargs["config"].response_schema, Roadmap)
+
+    async def test_blank_model_fails_before_request(self):
+        import os
+        from planner.agent import _gemini, Roadmap
+        client = MagicMock()
+        client.aio.models.generate_content = AsyncMock()
+        with patch.dict(os.environ, {"GEMINI_MODEL": " "}):
+            with self.assertRaises(ValueError):
+                await _gemini(client, "test", Roadmap, "test")
+        client.aio.models.generate_content.assert_not_awaited()

@@ -8,7 +8,7 @@ The model's JSON is validated for shape, types and week count (problem 2).
 import re
 from typing import Literal
 
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, Field, field_validator, model_validator
 
 YOUTUBE_WATCH_PREFIX = "https://www.youtube.com/watch?v="
 
@@ -24,13 +24,6 @@ class Goal(BaseModel):
     hours: int = Field(ge=2, le=40)
     weeks: Literal[4, 8, 12]
     style: Literal["Video", "Reading", "Hands-on", "Mixed"]
-
-
-class ReplanRequest(BaseModel):
-    goal: Goal
-    plan: dict
-    from_week: int = Field(ge=1, le=12)
-    feedback: str = Field(max_length=500)
 
 
 # ---------------------------------------------------------------------------
@@ -84,6 +77,21 @@ class Week(BaseModel):
 class Plan(BaseModel):
     weeks: list[Week]
     changes: list[str] = Field(default_factory=list)
+
+
+class ReplanRequest(BaseModel):
+    goal: Goal
+    plan: Plan
+    from_week: int = Field(ge=1, le=12)
+    feedback: str = Field(max_length=500)
+
+    @model_validator(mode="after")
+    def check_week_count(self):
+        if len(self.plan.weeks) != self.goal.weeks:
+            raise ValueError("Saved plan must match the goal's week count")
+        if self.from_week > self.goal.weeks:
+            raise ValueError("from_week exceeds the goal's week count")
+        return self
 
 
 def validate_plan_shape(raw: dict, goal: Goal, expected_weeks: int | None = None) -> RawPlan:
