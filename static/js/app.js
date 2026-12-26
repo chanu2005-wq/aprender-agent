@@ -33,6 +33,13 @@ const updateProgress = () => {
   bar.setAttribute('aria-valuenow', String(percent));
   bar.firstElementChild.style.width = percent + '%';
 };
+const popCheck = box => {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  box.classList.remove('is-popping');
+  void box.offsetWidth;
+  box.classList.add('is-popping');
+  box.addEventListener('animationend', () => box.classList.remove('is-popping'), {once: true});
+};
 const getCookie = name => {
   const v = document.cookie.match('(?:^|; )' + name.replace(/([\.$?*|{}\(\)\[\]\\\/\+^])/g, '\\$1') + '=([^;]*)');
   return v ? decodeURIComponent(v[1]) : '';
@@ -103,20 +110,20 @@ function render() {
     return b;
   }));
   const tasks = w.tasks.map((t, j) => {
-    const id = `${current}-${j}`, label = el('label', '', 'flex gap-2'), box = el('input');
+    const id = `${current}-${j}`, label = el('label', '', 'flex gap-2 ap-check-row'), box = el('input');
     box.type = 'checkbox'; box.checked = !!done[id];
-    box.onchange = () => { done[id] = box.checked; save(); updateProgress(); };
+    box.onchange = () => { done[id] = box.checked; save(); updateProgress(); popCheck(box); };
     label.append(box, el('span', t));
     return label;
   });
   const links = w.resources.map((r, j) => {
-    const row = el('div', '', 'ap-resource');
+    const row = el('div', '', 'ap-resource ap-check-row');
     const a = el('a', `${r.title} (${r.source}, ${r.minutes} min)`, 'block text-primary underline');
     a.href = r.url; a.target = '_blank'; a.rel = 'noopener';
     const id = `v-${current}-${j}`, label = el('label'), box = el('input');
     box.type = 'checkbox'; box.checked = !!done[id];
     box.setAttribute('aria-label', `Done: ${r.title}`);
-    box.onchange = () => { done[id] = box.checked; save(); updateProgress(); };
+    box.onchange = () => { done[id] = box.checked; save(); updateProgress(); popCheck(box); };
     label.append(box, el('span', 'Done'));
     row.append(a, label);
     return row;

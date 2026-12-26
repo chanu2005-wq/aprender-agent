@@ -271,7 +271,27 @@ body {
   transform: scale(.45);
   transform-origin: center;
 }
-.ap-progress > div { transition: none; }
+.ap-card input[list]::-webkit-calendar-picker-indicator {
+  display: none !important;
+}
+.ap-progress > div { transition: width 300ms ease; }
+.ap-check-row {
+  padding: 10px 12px;
+  border-radius: 10px;
+  background-color: transparent;
+  transition: background-color 300ms ease;
+}
+.ap-check-row:has(input:checked) {
+  background-color: var(--violet-soft);
+}
+.ap-check-row input.is-popping {
+  animation: ap-check-pop 300ms ease;
+}
+@keyframes ap-check-pop {
+  0%, 100% { transform: scale(1); }
+  40% { transform: scale(1.2); }
+  70% { transform: scale(.94); }
+}
 .ap-resource {
   display: flex;
   align-items: center;
@@ -292,4 +312,6 @@ body {
 }
 @media (prefers-reduced-motion: reduce) {
   .ap-spin::before, .ap-bars i, .ap-bars b { animation: none; }
+  .ap-check-row, .ap-progress > div { transition: none; }
+  .ap-check-row input.is-popping { animation: none; }
 }
