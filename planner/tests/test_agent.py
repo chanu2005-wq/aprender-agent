@@ -33,7 +33,7 @@ class PlannerTests(IsolatedAsyncioTestCase):
         client.aio.aclose = AsyncMock()
         with patch("planner.agent.genai.Client", return_value=client), \
              patch.object(youtube, "search", new=AsyncMock(side_effect=search)) as mock:
-            result = await run(goal(), AsyncMock(), **kwargs)
+            result = await run(goal(), kwargs.pop("emit", AsyncMock()), **kwargs)
         return result, client.aio.models.generate_content, mock
 
     async def test_bounded_selection_and_budget(self):
@@ -61,6 +61,15 @@ class PlannerTests(IsolatedAsyncioTestCase):
             [draft(3), {"video_ids": [["abc"]] * 3}], [[video()]] * 3, from_week=2)
         self.assertEqual(len(result["weeks"]), 3)
         self.assertEqual(searches.await_count, 3)
+
+    async def test_stream_reports_selected_video_and_budget(self):
+        emit = AsyncMock()
+        await self.execute([draft(4), {"video_ids": [["abc"]] * 4}],
+                           [[video()]] * 4, emit=emit)
+        events = [call.args for call in emit.await_args_list]
+        self.assertIn(("video", "Week 1: selected Python (60 min)"), events)
+        self.assertIn(("hours", "Week 1: 60 video minutes; 60 minutes for practice"), events)
+        self.assertTrue(any(step == "search" and "Python 0" in detail for step, detail in events))
 
     async def test_wrong_week_count_rejected(self):
         with self.assertRaises(ValueError):

@@ -62,7 +62,7 @@
         <label class="wide">Skill to learn<input name="skill" required minlength="2" maxlength="120" class="field ap-input" list="skills" placeholder="e.g. Python"></label>
         <datalist id="skills"><option>Machine Learning</option><option>Web Development</option><option>Cloud Computing</option></datalist>
         <label>Current level<select name="level" class="field ap-input"><option>Beginner</option><option>Intermediate</option><option>Advanced</option></select></label>
-        <label>Learning style<select name="style" class="field ap-input"><option>Mixed</option><option>Video</option><option>Reading</option><option>Hands-on</option></select></label>
+        <label>Learning style<select name="style" class="field ap-input"><option>Mixed</option><option>Video</option><option value="Reading">Concept-focused videos</option><option value="Hands-on">Project-based videos</option></select></label>
         <label>Hours per week <output id="hv">8</output><input name="hours" class="ap-input" type="range" min="2" max="40" value="8" style="width:100%;accent-color:#36228e"></label>
         <label>Number of weeks<select name="weeks" class="field ap-input"><option>4</option><option selected>8</option><option>12</option></select></label>
       </div>
@@ -88,7 +88,10 @@
         <h2>Adjust my plan</h2><p class="muted">Update the selected week and the weeks after it.</p>
         <select name="kind" class="field" aria-label="What to change"><option>I fell behind</option><option>Too hard</option><option>Too easy</option><option>Different resource type</option></select>
         <textarea name="notes" maxlength="400" class="field" placeholder="Details (optional)" aria-label="Details"></textarea>
-        <button class="btn">Update plan</button><ul id="changes" class="muted"></ul>
+        <button class="btn">Update plan</button>
+        <section id="change-summary" hidden>
+          <h3>What changed</h3><ul id="changes" class="muted"></ul>
+        </section>
       </form>
     </div>
   </section>

@@ -81,7 +81,7 @@ The Blueprint declares the application environment variables. Supply the service
 ## Limitations
 
 - Live API availability, latency and quotas depend on the configured providers. The planner may return a week without videos when no suitable results are selected.
-- Resource selection is limited to YouTube videos. Reading and hands-on preferences influence the roadmap, but the app does not retrieve separate reading resources.
+- Resource selection is limited to YouTube videos. Concept-focused and project-based preferences guide video selection; the app does not retrieve separate reading materials or interactive exercises.
 - The time budget checks video duration; task and practice durations are not independently measured.
 - Plans and progress are stored in the current browser. There is no account, database or cross-device synchronization. Clearing browser storage removes the saved plan.
 - Request limits and search caching are process-local and do not provide shared state across service instances.

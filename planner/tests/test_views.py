@@ -230,6 +230,32 @@ class ReplanTests(IsolatedAsyncioTestCase):
         self.assertEqual(agent.await_args.kwargs["from_week"], 2)
         self.assertIn("too hard", agent.await_args.kwargs["extra"])
 
+    async def test_fell_behind_from_week_two_preserves_week_one(self):
+        body = json.loads(self._old_plan_body(2))
+        body["feedback"] = "I fell behind"
+        agent = AsyncMock(side_effect=fake_agent)
+        with patch.object(views, "agent_run", new=agent):
+            response = await views.replan(make_request(body=json.dumps(body).encode()))
+            events = await _collect_events(response)
+        plan = next(event["plan"] for event in events if "plan" in event)
+        self.assertEqual(plan["weeks"][0], body["plan"]["weeks"][0])
+        self.assertEqual([w["theme"] for w in plan["weeks"][1:]],
+                         ["Week 2", "Week 3", "Week 4"])
+        self.assertEqual(agent.await_args.kwargs["from_week"], 2)
+        self.assertIn("I fell behind", agent.await_args.kwargs["extra"])
+
+    async def test_replan_error_does_not_return_or_mutate_plan(self):
+        body = json.loads(self._old_plan_body(2))
+        body["feedback"] = "I fell behind"
+        original = json.dumps(body, sort_keys=True)
+        with patch.object(views, "agent_run", new=AsyncMock(side_effect=RuntimeError("unavailable"))), \
+             self.assertLogs("planner.views", level="ERROR"):
+            response = await views.replan(make_request(body=json.dumps(body).encode()))
+            events = await _collect_events(response)
+        self.assertTrue(any("error" in event for event in events))
+        self.assertFalse(any("plan" in event for event in events))
+        self.assertEqual(json.dumps(body, sort_keys=True), original)
+
     async def test_invalid_replan_fields_are_rejected(self):
         for field, value in (
             ("feedback", None), ("feedback", "x" * 501),

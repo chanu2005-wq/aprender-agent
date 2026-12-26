@@ -40,6 +40,32 @@ const popCheck = box => {
   box.classList.add('is-popping');
   box.addEventListener('animationend', () => box.classList.remove('is-popping'), {once: true});
 };
+const comparePlans = (before, after, fromWeek) => {
+  const changes = [];
+  const fields = ['theme', 'objective', 'hours', 'tasks', 'practice', 'why', 'resources'];
+  const value = (week, field) => {
+    if (field === 'resources') {
+      return (week[field] || []).map(r => [r.id, r.title, r.source, r.minutes, r.url]);
+    }
+    return week[field];
+  };
+  const describe = (v, field) => {
+    if (field === 'resources') return v.map(r => `${r[1]} (${r[3]} min, ${r[0]})`).join('; ') || '—';
+    if (Array.isArray(v)) return v.join('; ') || '—';
+    return String(v ?? '—');
+  };
+  for (let i = fromWeek - 1; i < after.weeks.length; i++) {
+    const oldWeek = before.weeks[i], newWeek = after.weeks[i];
+    if (!oldWeek || !newWeek) continue;
+    for (const field of fields) {
+      const oldValue = value(oldWeek, field), newValue = value(newWeek, field);
+      if (JSON.stringify(oldValue) !== JSON.stringify(newValue)) {
+        changes.push(`Week ${i + 1} · ${field}: ${describe(oldValue, field)} → ${describe(newValue, field)}`);
+      }
+    }
+  }
+  return changes;
+};
 const getCookie = name => {
   const v = document.cookie.match('(?:^|; )' + name.replace(/([\.$?*|{}\(\)\[\]\\\/\+^])/g, '\\$1') + '=([^;]*)');
   return v ? decodeURIComponent(v[1]) : '';
@@ -88,7 +114,8 @@ async function run(url, body, goal) {
     }
     if (!plan) throw new Error('Connection lost. Please retry.');
     const from = body.from_week || 1;
-    state = {goal, plan, done: Object.fromEntries(Object.entries(state.done || {}).filter(([k]) => {
+    const changeSummary = body.from_week && state.plan ? comparePlans(state.plan, plan, from) : [];
+    state = {goal, plan, changeSummary, done: Object.fromEntries(Object.entries(state.done || {}).filter(([k]) => {
       const match = /^(?:v-)?(\d+)-\d+$/.exec(k);
       return body.from_week && match && Number(match[1]) < from - 1;
     }))};
@@ -130,7 +157,9 @@ function render() {
   });
   $('week').replaceChildren(el('h3', w.theme, 'text-xl font-semibold'), el('p', `${w.objective} (${w.hours} hrs)`, 'text-muted'),
     ...tasks, ...links, el('p', w.why), el('p', 'Practice: ' + w.practice, 'bg-accentTint rounded-lg p-3'));
-  $('changes').replaceChildren(...(plan.changes || []).map(c => el('li', c)));
+  const changes = state.changeSummary || [];
+  $('change-summary').hidden = changes.length === 0;
+  $('changes').replaceChildren(...changes.map(c => el('li', c)));
 }
 
 $('form').onsubmit = e => {

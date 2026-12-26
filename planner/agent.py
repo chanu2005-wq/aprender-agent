@@ -181,6 +181,7 @@ async def run(goal: Goal, emit, extra: str = "", found: dict | None = None, from
                 if r and r["minutes"] <= remaining:
                     resources.append(Resource.model_validate(r))
                     remaining -= r["minutes"]
+                    await emit("video", f"Week {from_week+i}: selected {r['title']} ({r['minutes']} min)")
             weeks.append(Week(theme=week.theme, objective=week.objective, hours=goal.hours,
                               resources=resources, why=week.why, tasks=week.tasks, practice=week.practice))
             await emit("hours", f"Week {from_week+i}: {goal.hours*60-remaining} video minutes; "

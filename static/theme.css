@@ -309,6 +309,16 @@ body {
   .ap-work-layout { gap: 10px; align-items: flex-start; }
   .ap-bars { transform: scale(.7); transform-origin: left center; width: 53px; }
   .ap-spin { margin-left: 0; }
+  .ap-work-layout { display: grid; grid-template-columns: 48px minmax(0, 1fr); }
+  #work-art, #timeline, .dashboard > *, #adjust { min-width: 0; }
+  #timeline { padding-left: 16px; overflow-wrap: anywhere; }
+  #timeline .ap-spin { margin-left: 2px; width: 28px; height: 28px; }
+  .ap-progress { width: 100%; box-sizing: border-box; }
+  .dashboard { grid-template-columns: minmax(0, 1fr); }
+  #weeks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); overflow: visible; }
+  .week-button { max-width: none; overflow-wrap: anywhere; }
+  #adjust .field, #adjust .btn { max-width: 100%; box-sizing: border-box; }
+  #change-summary { overflow-wrap: anywhere; }
 }
 @media (prefers-reduced-motion: reduce) {
   .ap-spin::before, .ap-bars i, .ap-bars b { animation: none; }
