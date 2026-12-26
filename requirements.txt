@@ -1,0 +1,9 @@
+Django
+uvicorn[standard]
+whitenoise
+python-dotenv
+google-genai
+httpx
+pydantic
+
+httpx2

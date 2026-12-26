@@ -1,0 +1,1 @@
+tailwind.config = {theme:{extend:{colors:{primary:'#1F108E',tint:'#F2EFFF',surface:'#FCF8FF',ink:'#1B1B22',muted:'#464553',line:'#C8C4D5',accent:'#D97707',accentTint:'#FFEDE3'},fontFamily:{sans:['Inter','sans-serif']}}}};

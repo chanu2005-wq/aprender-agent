@@ -1,0 +1,28 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aprender</title><script src="https://cdn.tailwindcss.com?plugins=forms"></script><script src="js/tailwind.config.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>[hidden]{display:none!important}.card{background:#fff;border:1px solid #C8C4D5;border-radius:12px;padding:24px}
+.field{width:100%;border-radius:8px;border-color:#C8C4D5}.btn{background:#1F108E;color:#fff;border-radius:8px;padding:10px 20px;font-weight:500}.btn:disabled{opacity:.5}</style></head>
+<body class="bg-surface text-ink font-sans">
+<header class="border-b border-line px-4 h-16 flex items-center justify-between"><b class="text-lg text-primary">Aprender</b><button id="reset" class="text-primary">Start over</button></header>
+<main class="max-w-5xl mx-auto p-4 py-8 space-y-6">
+<p id="error" class="card text-red-700" role="alert" hidden></p>
+<section id="home" class="max-w-2xl mx-auto space-y-6"><h1 class="text-4xl font-semibold text-center">Know exactly where to start</h1>
+<form id="form" class="card space-y-4">
+<label class="block">Skill to learn<input name="skill" required minlength="2" maxlength="120" class="field" list="skills"></label>
+<datalist id="skills"><option>Machine Learning<option>Web Development<option>Cloud Computing</datalist>
+<label class="block">Current level<select name="level" class="field"><option>Beginner<option>Intermediate<option>Advanced</select></label>
+<label class="block">Hours per week: <output id="hv">8</output><input name="hours" type="range" min="2" max="40" value="8" class="w-full accent-primary" oninput="hv.value=this.value"></label>
+<label class="block">Number of weeks<select name="weeks" class="field"><option>4<option selected>8<option>12</select></label>
+<label class="block">Learning style<select name="style" class="field"><option>Mixed<option>Video<option>Reading<option>Hands-on</select></label>
+<button class="btn w-full">Build my path</button></form></section>
+<section id="work" class="card max-w-2xl mx-auto" hidden><h2 class="text-xl font-semibold mb-4">Building your path</h2><ol id="timeline" class="space-y-2 border-l-2 border-accent pl-4" aria-live="polite"></ol></section>
+<section id="dash" class="space-y-4" hidden><h2 id="title" class="text-2xl font-semibold"></h2>
+<progress id="bar" max="100" value="0" class="w-full accent-accent" aria-label="Overall progress"></progress>
+<div class="grid lg:grid-cols-4 gap-4"><nav id="weeks" class="flex lg:flex-col gap-2 overflow-x-auto" aria-label="Weeks"></nav>
+<div id="week" class="card lg:col-span-2 space-y-3"></div>
+<form id="adjust" class="card space-y-3 self-start"><h3 class="font-semibold">Adjust my plan</h3>
+<select name="kind" class="field" aria-label="What to change"><option>I fell behind<option>Too hard<option>Too easy<option>Different resource type</select>
+<textarea name="notes" maxlength="400" class="field" placeholder="Details (optional)" aria-label="Details"></textarea>
+<button class="btn w-full">Update plan</button><ul id="changes" class="text-sm text-muted list-disc pl-4"></ul></form></div></section>
+</main><script src="js/app.js"></script></body></html>
