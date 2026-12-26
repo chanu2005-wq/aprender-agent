@@ -28,7 +28,15 @@ async function run(url, body, goal) {
     });
     if (!res.ok) {
       let message = 'Unable to build your plan. Please try again.';
-      try { message = (await res.json()).error || message; } catch {}
+      try {
+        const contentType = res.headers.get('content-type') || '';
+        if (contentType.includes('text/event-stream')) {
+          const event = (await res.text()).split('\n\n')[0];
+          message = JSON.parse(event.slice(6)).error || message;
+        } else {
+          message = (await res.json()).error || message;
+        }
+      } catch {}
       throw new Error(message);
     }
     const reader = res.body.pipeThrough(new TextDecoderStream()).getReader();

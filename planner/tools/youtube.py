@@ -26,7 +26,8 @@ def minutes(iso: str | None) -> int:
     if not match:
         return 0
     days, hours, mins, secs = (int(x or 0) for x in match.groups())
-    return days * 1440 + hours * 60 + mins + round(secs / 60)
+    # Round up so a fractional minute cannot exceed the weekly budget.
+    return days * 1440 + hours * 60 + mins + (secs + 59) // 60
 
 
 async def _get(client, endpoint, params):
