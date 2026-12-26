@@ -13,6 +13,7 @@ from google.genai import types
 from pydantic import BaseModel, Field
 
 from planner.schemas import Goal, Plan, Resource, Week
+from planner.service_errors import PlanningError, log_failure
 from planner.tools import youtube
 
 logger = logging.getLogger(__name__)
@@ -76,7 +77,7 @@ async def _gemini(client, prompt: str, schema, label: str):
     model = os.environ.get("GEMINI_MODEL", "gemini-3.5-flash-lite").strip()
     if not model or any(c.isspace() for c in model):
         logger.error("Invalid GEMINI_MODEL: expected a nonempty model identifier")
-        raise ValueError("Invalid GEMINI_MODEL")
+        raise PlanningError("configuration")
     try:
         response = await client.aio.models.generate_content(
             model=model,
@@ -88,13 +89,20 @@ async def _gemini(client, prompt: str, schema, label: str):
         result = schema.model_validate_json(response.text or "")
         logger.info("gemini decision=%s elapsed=%.2fs retries=0", label, time.monotonic()-started)
         return result
-    except BaseException as exc:
-        if getattr(exc, "code", None) == 429:
-            names, delays = _quota_details(exc)
-            logger.warning("gemini HTTP 429 quota_names=%s retry_delays=%s", names, delays)
-        logger.warning("gemini decision=%s elapsed=%.2fs retries=0 exception=%s status=%s",
-                       label, time.monotonic()-started, type(exc).__name__, getattr(exc, "code", None))
-        raise
+    except Exception as exc:
+        status = getattr(exc, "code", None)
+        status = status if isinstance(status, int) else None
+        names, delays = _quota_details(exc) if status == 429 else ((), ())
+        log_failure(logger, "gemini", exc, time.monotonic()-started, status, names, delays)
+        if status == 429:
+            kind = "quota"
+        elif isinstance(exc, (TimeoutError, httpx2.TimeoutException)):
+            kind = "timeout"
+        elif status in (401, 403, 404):
+            kind = "configuration"
+        else:
+            kind = "unavailable"
+        raise PlanningError(kind) from None
 
 
 async def run(goal: Goal, emit, extra: str = "", found: dict | None = None, from_week: int = 1) -> dict:

@@ -34,6 +34,7 @@ from django.shortcuts import render
 from django.middleware.csrf import get_token
 
 from planner.agent import run as agent_run
+from planner.service_errors import PlanningError
 from planner.schemas import (
     Goal,
     Plan,
@@ -154,7 +155,7 @@ async def _stream_events(job, request) -> StreamingResponse:
     if missing:
         logger.error("Missing required environment variables: %s", ", ".join(missing))
         async def gen():
-            yield 'data: {"error": "The server is missing required API keys. Please try again later."}\n\n'
+            yield f'data: {json.dumps({"error": str(PlanningError("configuration"))})}\n\n'
         return StreamingResponse(gen(), content_type="text/event-stream", status=503)
 
     queue: asyncio.Queue = asyncio.Queue()
@@ -173,8 +174,10 @@ async def _stream_events(job, request) -> StreamingResponse:
             await queue.put(
                 {"error": "The plan took too long to build. Please try again."}
             )
-        except Exception:  # pragma: no cover - exercised by real API errors
-            logger.exception("agent failed")
+        except PlanningError as exc:
+            await queue.put({"error": str(exc)})
+        except Exception as exc:
+            logger.error("agent failed exception=%s", type(exc).__name__)
             await queue.put(
                 {"error": "We couldn't finish your plan. Please retry."}
             )

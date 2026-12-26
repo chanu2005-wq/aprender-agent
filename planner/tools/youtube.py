@@ -10,6 +10,8 @@ import time
 import re
 import httpx
 
+from planner.service_errors import PlanningError, log_failure
+
 logger = logging.getLogger(__name__)
 
 API = "https://www.googleapis.com/youtube/v3/"
@@ -38,10 +40,34 @@ async def _get(client, endpoint, params):
                     endpoint, response.status_code, time.monotonic()-started)
         response.raise_for_status()
         return response
-    except BaseException as exc:
-        logger.warning("youtube endpoint=%s elapsed=%.2fs retries=0 exception=%s",
-                       endpoint, time.monotonic()-started, type(exc).__name__)
-        raise
+    except Exception as exc:
+        response = getattr(exc, "response", None)
+        status = response.status_code if response is not None else None
+        reasons = []
+        if response is not None and status in (403, 429):
+            try:
+                errors = response.json().get("error", {}).get("errors", [])
+                reasons = sorted({e.get("reason") for e in errors if isinstance(e, dict)
+                                  and e.get("reason") in (
+                                      "quotaExceeded", "dailyLimitExceeded", "rateLimitExceeded",
+                                      "userRateLimitExceeded", "dailyLimitExceededUnreg")})
+            except (ValueError, AttributeError, TypeError):
+                pass
+        retry = ()
+        if response is not None:
+            seconds = response.headers.get("Retry-After", "")
+            if re.fullmatch(r"\d{1,8}", seconds):
+                retry = (seconds + "s",)
+        log_failure(logger, "youtube", exc, time.monotonic()-started, status, reasons, retry)
+        if status == 429 or reasons:
+            kind = "quota"
+        elif isinstance(exc, (TimeoutError, httpx.TimeoutException)):
+            kind = "timeout"
+        elif status in (401, 403, 404):
+            kind = "configuration"
+        else:
+            kind = "unavailable"
+        raise PlanningError(kind) from None
 
 
 async def search(query: str) -> list[dict]:
