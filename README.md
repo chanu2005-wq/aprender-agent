@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="docs/banner.svg" alt="Aprender: a week-by-week learning path that fits your hours" width="100%">
+<img src="templates/Banner.svg" alt="Aprender: a week-by-week learning path that fits your hours" width="100%">
 
 <br>
 
